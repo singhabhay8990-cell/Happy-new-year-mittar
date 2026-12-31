@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year Khaas Wali Mittar</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{
+    min-height:100vh;overflow-x:hidden;color:#fff;
+    background:radial-gradient(circle at top,#1f1147 0%,#090514 70%);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .heart{
+    position:absolute;bottom:-30px;font-size:20px;opacity:.85;
+    filter:drop-shadow(0 0 8px #ff4da6);
+    animation:floatUp linear forwards;
+  }
+  @keyframes floatUp{
+    to{transform:translateY(-110vh) scale(1.25);opacity:0}
+  }
+  .card{
+    position:relative;z-index:1;width:100%;max-width:390px;
+    background:rgba(255,255,255,.08);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.18);border-radius:22px;
+    padding:20px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.55);
+  }
+  #countBox{padding:60px 10px}
+  #countNum{
+    font-size:84px;font-weight:800;color:#ffd166;
+    text-shadow:0 0 24px rgba(255,209,102,.8);
+    animation:pop .7s ease;
+  }
+  @keyframes pop{0%{transform:scale(.5);opacity:.2}100%{transform:scale(1);opacity:1}}
+  .hidden{display:none!important}
+  h1{
+    font-size:22px;line-height:1.3;margin-bottom:6px;color:#ffd166;
+    text-shadow:0 0 14px rgba(255,209,102,.55);
+  }
+  .sub{font-size:13px;color:#d6d2ea;margin-bottom:14px}
+  .frame{
+    position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;
+    overflow:hidden;background:#140e29;border:1px solid rgba(255,255,255,.2);
+    margin-bottom:12px;
+  }
+  .frame img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    transition:opacity .25s ease;
+  }
+  .badge{
+    position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);
+    padding:4px 10px;border-radius:999px;font-size:12px;
+  }
+  .btns{display:flex;gap:8px;justify-content:center}
+  button{
+    flex:1;padding:12px 10px;border:none;border-radius:12px;
+    font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s;
+  }
+  button:active{transform:scale(.96)}
+  .btn-next{background:#ff4da6;color:#fff;box-shadow:0 0 14px rgba(255,77,166,.5)}
+  .btn-music{background:#7b61ff;color:#fff;box-shadow:0 0 14px rgba(123,97,255,.45)}
+  .btn-more{background:#ffd166;color:#1a1033;box-shadow:0 0 14px rgba(255,209,102,.45)}
+  .modal{
+    position:fixed;inset:0;background:rgba(5,3,15,.84);z-index:5;
+    display:flex;align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-box{
+    width:100%;max-width:360px;background:#191038;
+    border:1px solid rgba(255,209,102,.45);border-radius:20px;
+    padding:22px;text-align:center;box-shadow:0 0 30px rgba(255,77,166,.35);
+  }
+  .modal-box h2{color:#ffd166;font-size:19px;margin-bottom:12px}
+  .modal-box p{font-size:15px;line-height:1.65;color:#f5f3ff;margin-bottom:18px}
+  .btn-close{width:100%;background:#ff4da6;color:#fff}
+</style>
+</head>
+<body>
+
+<div id="hearts"></div>
+
+<!-- Repo root mein apni mp3 file ka naam yahan match rakho (e.g. ./song.mp3) -->
+<audio id="bgMusic" src="./song.mp3" preload="auto" loop></audio>
+
+<div class="card">
+  <div id="countBox">
+    <div id="countNum">3</div>
+    <p class="sub" style="margin-top:10px">Khaas wali mittar ke liye kuch special...</p>
+  </div>
+
+  <div id="mainBox" class="hidden">
+    <h1>Happy New Year Khaas Wali Mittar ✨</h1>
+    <p class="sub">Bestie Special • 2026</p>
+
+    <div class="frame">
+      <img id="slide" src="./photo1.jpg" alt="Bestie Photo">
+      <span class="badge" id="counter">1 / 6</span>
+    </div>
+
+    <div class="btns">
+      <button class="btn-next" onclick="nextPhoto()">Next ➔</button>
+      <button class="btn-music" id="musicBtn" onclick="toggleMusic()">Pause ❚❚</button>
+      <button class="btn-more" onclick="openMsg()">More 💌</button>
+    </div>
+  </div>
+</div>
+
+<div id="msgModal" class="modal hidden" onclick="if(event.target===this)closeMsg()">
+  <div class="modal-box">
+    <h2>Happy New Year Bestie 💛</h2>
+    <p>
+      Happy New year khaas wali mittar ✨<br><br>
+      Thankyou for your support. Tumhari vajeh se hi sb aaj shi hai, nhi to kabka mai haar maan leta.<br><br>
+      Once again Happy New Year! 🙌
+    </p>
+    <button class="btn-close" onclick="closeMsg()">Close</button>
+  </div>
+</div>
+
+<script>
+  const photos = [
+    "./photo1.jpg",
+    "./photo2.jpg",
+    "./photo3.jpg",
+    "./photo4.jpg",
+    "./photo5.jpg",
+    "./photo6.jpg"
+  ];
+  let idx = 0;
+
+  const audio = document.getElementById("bgMusic");
+  const musicBtn = document.getElementById("musicBtn");
+  let userPaused = false;
+  let autoStarted = false;
+
+  function tryAutoPlay() {
+    if (userPaused || autoStarted) return;
+    audio.play().then(() => {
+      autoStarted = true;
+      musicBtn.textContent = "Pause ❚❚";
+    }).catch(() => {
+      musicBtn.textContent = "Music ♪";
+    });
+  }
+
+  // Page open hote hi ek try
+  window.addEventListener("load", tryAutoPlay);
+
+  // Screen par pehla tap/click/scroll hote hi song apne aap play
+  ["pointerdown", "touchstart", "click"].forEach(evt => {
+    document.addEventListener(evt, tryAutoPlay, { passive: true });
+  });
+
+  let c = 3;
+  const numEl = document.getElementById("countNum");
+  const timer = setInterval(() => {
+    c--;
+    if (c > 0) {
+      numEl.textContent = c;
+      numEl.style.animation = "none";
+      void numEl.offsetWidth;
+      numEl.style.animation = "pop .7s ease";
+    } else {
+      clearInterval(timer);
+      document.getElementById("countBox").classList.add("hidden");
+      document.getElementById("mainBox").classList.remove("hidden");
+      tryAutoPlay();
+      photos.slice(1).forEach(src => { const i = new Image(); i.src = src; });
+    }
+  }, 850);
+
+  function nextPhoto() {
+    idx = (idx + 1) % photos.length;
+    const img = document.getElementById("slide");
+    img.style.opacity = "0.35";
+    img.src = photos[idx];
+    img.onload = () => { img.style.opacity = "1"; };
+    document.getElementById("counter").textContent = (idx + 1) + " / " + photos.length;
+  }
+
+  function toggleMusic() {
+    if (audio.paused) {
+      userPaused = false;
+      audio.play().then(() => {
+        autoStarted = true;
+        musicBtn.textContent = "Pause ❚❚";
+      }).catch(() => {
+        musicBtn.textContent = "No Audio";
+      });
+    } else {
+      userPaused = true;
+      audio.pause();
+      musicBtn.textContent = "Music ♪";
+    }
+  }
+
+  function openMsg() { document.getElementById("msgModal").classList.remove("hidden"); }
+  function closeMsg() { document.getElementById("msgModal").classList.add("hidden"); }
+
+  const box = document.getElementById("hearts");
+  const icons = ["💖", "✨", "💛", "🌟"];
+  setInterval(() => {
+    if (box.childElementCount > 14) return;
+    const el = document.createElement("span");
+    el.className = "heart";
+    el.textContent = icons[Math.floor(Math.random() * icons.length)];
+    el.style.left = Math.random() * 94 + "vw";
+    el.style.animationDuration = (4 + Math.random() * 3) + "s";
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 7000);
+  }, 650);
+</script>
+</body>
+</html>
